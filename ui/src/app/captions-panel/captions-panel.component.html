@@ -1,0 +1,88 @@
+<div class="captions-panel">
+  <!-- Style preset picker (2x2). Each card previews the style with REAL
+       project text (first words of the transcript). -->
+  <div class="style-grid" role="group" aria-label="Caption style">
+    @for (s of styles; track s.id) {
+      <button
+        type="button"
+        class="style-card"
+        [class.selected]="s.id === styleId()"
+        [attr.aria-pressed]="s.id === styleId()"
+        (click)="pickStyle(s.id)"
+      >
+        <span class="style-preview">
+          <span class="preview-text caption-{{ s.id }}">
+            @if (s.id === 'highlight') {
+              @for (w of sampleWords(); track $index) {
+                @if ($index === highlightIdx()) {
+                  <span class="caption-accent">{{ w }}</span>
+                } @else {
+                  <span>{{ w }}</span>
+                }
+                @if (!$last) {<span>{{ ' ' }}</span>}
+              }
+            } @else {
+              {{ sampleWords().join(' ') }}
+            }
+          </span>
+        </span>
+        <span class="style-label">{{ s.name }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- Burn-in vs SRT toggle (F5.7) -->
+  <label class="burn-toggle">
+    <input type="checkbox" [checked]="burnIn()" (change)="toggleBurnIn()" />
+    <span class="burn-label">Burn-in captions</span>
+  </label>
+  <p class="burn-desc">
+    Burn-in captions are visible to all viewers on all platforms. Turn off to
+    export captions as a separate <code>.srt</code> file.
+  </p>
+
+  <!-- Segment list -->
+  @if (rows().length === 0) {
+    <p class="caps-empty">No captions to generate.</p>
+  } @else {
+    <!-- P7: the edit/reset affordances are otherwise tooltip-only. -->
+    <p class="seg-hint">Click a line to jump there · double-click to edit its text.</p>
+    <ul class="seg-list">
+      @for (row of rows(); track row.id) {
+        <li
+          class="seg-row"
+          [class.active]="row.id === activeId()"
+          [class.editing]="row.id === editingId()"
+          (click)="onRowClick(row)"
+          (dblclick)="startEdit(row)"
+          title="Click to seek · double-click to edit"
+        >
+          <span class="seg-ts">{{ formatTs(row.startMs) }}</span>
+          @if (row.id === editingId()) {
+            <input
+              class="cap-edit-input"
+              type="text"
+              [value]="editValue()"
+              (input)="onEditInput($any($event.target).value)"
+              (keydown)="onEditKeydown($event)"
+              (blur)="saveEdit()"
+              (click)="$event.stopPropagation()"
+              aria-label="Edit caption text"
+            />
+          } @else {
+            <span class="seg-text">{{ row.text }}</span>
+            @if (row.isEdited) {
+              <button
+                type="button"
+                class="seg-reset"
+                title="Reset to auto-generated text"
+                aria-label="Reset to auto-generated text"
+                (click)="reset(row, $event)"
+              ><app-icon name="reset" [size]="14" /></button>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

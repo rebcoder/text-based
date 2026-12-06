@@ -1,0 +1,82 @@
+<section class="empty-state">
+  <header class="brand">
+    <h1>TextBased</h1>
+    <p class="tagline">Drop a video to start editing by transcript.</p>
+  </header>
+
+  <!-- v1.1 A1: transcription language for the next import. Stored in the
+       project's manifest; existing projects are never retranscribed. -->
+  <div class="language-row">
+    <label class="language-label" for="import-language">Spoken language</label>
+    <select
+      id="import-language"
+      class="language-select"
+      [value]="language()"
+      (change)="onLanguageChange($any($event.target).value)"
+    >
+      <option value="auto">Auto-detect</option>
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+    </select>
+    @if (language() !== 'en') {
+      <span class="language-hint">Mixing Hindi &amp; English? Auto-detect handles code-switching.</span>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="drop-zone"
+    [class.hover]="hint() === 'hover'"
+    [class.rejecting]="hint() === 'rejecting'"
+    (click)="pickFromDialog()"
+    aria-label="Drop a video file or click to browse"
+  >
+    @if (hint() === 'rejecting') {
+      <span class="drop-icon">⚠</span>
+      <span class="drop-headline">{{ hintMessage() }}</span>
+      <span class="drop-subline">Try a different file</span>
+    } @else if (hint() === 'hover') {
+      <span class="drop-icon">↓</span>
+      <span class="drop-headline">Release to import</span>
+      <span class="drop-subline">TextBased will transcribe it on your machine</span>
+    } @else {
+      <span class="drop-icon">+</span>
+      <span class="drop-headline">Drop a video here, or click to browse</span>
+      <span class="drop-subline">MP4 or MOV, up to 2 hours</span>
+    }
+  </button>
+
+  <section class="recent" aria-label="Recent projects">
+    <h2 class="recent-heading">Recent projects</h2>
+    @if (recent().length === 0) {
+      <p class="recent-empty">
+        @if (recentError()) {
+          Couldn't load recent projects: {{ recentError() }}
+        } @else {
+          No projects yet — import one above to get started.
+        }
+      </p>
+    } @else {
+      <ul class="recent-list">
+        @for (p of recent(); track p.project_id) {
+          <li>
+            <button type="button" class="recent-card" (click)="selectRecent(p)">
+              @if (apiBase() && !thumbFailed().has(p.project_id)) {
+                <img class="recent-thumb" [src]="thumbUrl(p)" alt="" loading="lazy" decoding="async"
+                     (error)="onThumbError(p)" />
+              } @else {
+                <span class="recent-thumb recent-thumb-empty" aria-hidden="true"></span>
+              }
+              <span class="recent-text">
+                <span class="recent-name">{{ p.video_name || 'Untitled' }}</span>
+                <span class="recent-meta">
+                  opened {{ (p.last_opened_at * 1000) | date:'MMM d, h:mm a' }}
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</section>

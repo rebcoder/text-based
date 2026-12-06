@@ -1,0 +1,17 @@
+# Test-only dependencies, kept apart from what the app needs to run
+# (requirements.txt). Install for local development with:
+#
+#     sidecar/.venv/bin/pip install -r sidecar/requirements-dev.txt
+#
+pytest==9.0.3
+pytest-asyncio==1.3.0
+httpx==0.28.1
+
+# Audio-quality eval (DNSMOS) — objective no-reference perceptual scoring for
+# the F4 noise-reduction / afftdn-vs-DeepFilterNet "only ears can judge it"
+# gap. torchmetrics/onnxruntime are already pulled by the whisperx stack in
+# requirements.txt; DNSMOS just needs librosa (+ soundfile) to load audio.
+# Test-only. See
+# services/audio_quality.py + tests/test_audio_quality.py (integration-marked).
+librosa==0.11.0
+soundfile==0.14.0

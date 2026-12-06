@@ -1,0 +1,317 @@
+<section class="editor-shell">
+  <header class="editor-header">
+    <button type="button" class="back-btn" (click)="back.emit()" aria-label="Back to import"><app-icon name="back" /></button>
+    <div class="editor-title">
+      <h1>{{ videoName() }}</h1>
+      <p class="editor-meta">
+        <span>{{ wordCount() }} words</span>
+        <span aria-hidden="true">·</span>
+        <span>output {{ formatClockSec(outputDurationSec()) }} / total {{ durationLabel() }}</span>
+        @if (cutDurationSec() > 0.05) {
+          <span aria-hidden="true">·</span>
+          <span class="cut-stat">−{{ formatCutDuration(cutDurationSec()) }} cut</span>
+        }
+        <span aria-hidden="true">·</span>
+        <span>{{ languageLabel() }}</span>
+      </p>
+    </div>
+
+    <div class="header-tools">
+      <!-- F4: Studio Sound (background-noise reduction). Honest copy — this
+           is a denoiser, not generative "studio sound" (see ADR 0009). -->
+      @if (enhancing()) {
+        <div class="studio-progress" role="status" aria-live="polite">
+          <span class="studio-spinner" aria-hidden="true"></span>
+          <span class="studio-progress-label">
+            Reducing noise… {{ enhanceProgress() * 100 | number:'1.0-0' }}%
+            @if (formatEnhanceEta()) { <span class="studio-eta">· {{ formatEnhanceEta() }}</span> }
+          </span>
+          <button type="button" class="tool-btn small" (click)="cancelEnhance()" title="Cancel noise reduction">Cancel</button>
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="tool-btn studio-btn"
+          [class.active]="studioSoundEnabled()"
+          (click)="toggleStudioSound()"
+          [attr.aria-pressed]="studioSoundEnabled()"
+          [title]="enhancedAvailable()
+            ? 'Toggle background-noise reduction for export'
+            : 'Reduce background noise (one-time processing, runs in the background)'"
+        ><app-icon [name]="studioSoundEnabled() ? 'volume' : 'volume-low'" /> {{ studioSoundEnabled() ? 'Noise reduction: On' : 'Reduce noise' }}</button>
+      }
+      @if (enhanceError(); as err) {
+        <span class="studio-error" role="alert" [title]="err"><app-icon name="alert" [size]="14" /> Couldn’t reduce noise</span>
+      }
+
+      @if (pendingFillerCount() > 0) {
+        <button
+          type="button"
+          class="tool-btn filler-btn"
+          (click)="openFillerModal()"
+          title="Review and remove detected verbal tics"
+        >Remove verbal tics ({{ pendingFillerCount() }})</button>
+      }
+      <button
+        type="button"
+        class="tool-btn"
+        (click)="undo()"
+        [disabled]="!canUndo()"
+        title="Undo (⌘Z)"
+      ><app-icon name="undo" /> Undo</button>
+      <button
+        type="button"
+        class="tool-btn"
+        (click)="redo()"
+        [disabled]="!canRedo()"
+        title="Redo (⌘⇧Z)"
+      ><app-icon name="redo" /> Redo</button>
+      <!-- F6: the capstone action — compose cuts + audio + captions into one MP4. -->
+      <button
+        type="button"
+        class="tool-btn export-btn"
+        (click)="openExportModal()"
+        title="Export the final video"
+      >Export <app-icon name="export" /></button>
+    </div>
+  </header>
+
+  @if (searchOpen()) {
+    <div class="search-bar" role="search">
+      <input
+        class="find-input"
+        type="text"
+        placeholder="Find in transcript"
+        [value]="searchQuery()"
+        (input)="onSearchQueryInput($any($event.target).value)"
+        (keydown)="onFindKeydown($event)"
+        aria-label="Find"
+      />
+      <span class="match-count" aria-live="polite">
+        @if (searchMatches().length > 0) {
+          {{ (activeMatchIdx() % searchMatches().length) + 1 }} of {{ searchMatches().length }}
+        } @else if (searchQuery().length > 0) {
+          0 matches
+        } @else {
+          —
+        }
+      </span>
+      <button type="button" class="tool-btn small" (click)="prevMatch()" [disabled]="searchMatches().length === 0" title="Previous (Shift+Enter)" aria-label="Previous match"><app-icon name="chevron-up" /></button>
+      <button type="button" class="tool-btn small" (click)="nextMatch()" [disabled]="searchMatches().length === 0" title="Next (Enter)" aria-label="Next match"><app-icon name="chevron-down" /></button>
+
+      @if (searchShowReplace()) {
+        <input
+          class="replace-input"
+          type="text"
+          placeholder="Replace with"
+          [value]="replaceQuery()"
+          (input)="onReplaceQueryInput($any($event.target).value)"
+          (keydown.escape)="closeSearch()"
+          aria-label="Replace with"
+        />
+        <button type="button" class="tool-btn small" (click)="replaceCurrent()" [disabled]="searchMatches().length === 0">Replace</button>
+        <button type="button" class="tool-btn small" (click)="replaceAll()" [disabled]="searchMatches().length === 0">Replace all</button>
+        <span class="help-icon" title="Replace changes the text in the transcript only. The audio is unchanged.">?</span>
+      }
+
+      <button type="button" class="tool-btn small close-search" (click)="closeSearch()" title="Close (Esc)" aria-label="Close search"><app-icon name="close" /></button>
+    </div>
+  }
+
+  <div class="editor-body">
+    <article class="transcript-panel" #transcriptScroller>
+      <div class="transcript-head">
+        <h2 class="speaker-label">Speaker</h2>
+        <!-- The app's headline feature was invisible: nothing told the user
+             that deleting words here cuts the video. Descript-style editing
+             only works if it announces itself. -->
+        <p class="edit-hint">
+          Select words and press <kbd>Delete</kbd> to cut them from the video ·
+          <kbd>←</kbd><kbd>→</kbd> move, <kbd>⇧</kbd> extends · <kbd>⌘Z</kbd> undo
+        </p>
+      </div>
+      <p class="transcript-body">
+        @for (entry of wordIndex(); track entry.index) {
+          <span
+            class="word"
+            [class.playing]="entry.index === playingWordIndex()"
+            [class.selected]="isInSelection(entry.index)"
+            [class.cut]="isCut(entry.index)"
+            [class.filler]="isFiller(entry.index)"
+            [class.search-match]="isSearchMatch(entry.index)"
+            [class.search-match-active]="isActiveSearchMatch(entry.index)"
+            [attr.data-word-id]="entry.index"
+            [attr.data-start-ms]="entry.startMs | number:'1.0-0'"
+            [attr.data-end-ms]="entry.endMs | number:'1.0-0'"
+            [attr.data-confidence]="entry.word.confidence"
+            (mousedown)="onWordMouseDown(entry, $event)"
+          >{{ displayText(entry.index) }}</span><!--
+       -->@if (!$last) {<span class="word-gap">&ngsp;</span>}
+        }
+      </p>
+    </article>
+
+    <aside class="video-panel">
+      <div class="video-wrap">
+        <video
+          #videoEl
+          [src]="videoSrc()"
+          preload="metadata"
+          (play)="onPlay()"
+          (pause)="onPause()"
+          (ended)="onEnded()"
+          (loadedmetadata)="onLoadedMetadata()"
+          (timeupdate)="onTimeUpdate()"
+        ></video>
+        <!-- F4: enhanced.wav, kept in sync with the video for the A/B
+             compare. Hidden; never the primary transport. -->
+        <audio #enhancedAudioEl [src]="enhancedAudioSrc()" preload="auto" class="enhanced-audio"></audio>
+
+        <!-- F5: live caption overlay. pointer-events:none so it never steals
+             clicks from the video / transport. Style class drives the look;
+             position is per-style in CSS. -->
+        <div class="caption-overlay caption-{{ captionStyle() }}" aria-hidden="true">
+          @if (activeOverlayWords().length > 0) {
+            <span class="caption-box">
+              @if (captionStyle() === 'highlight') {
+                @for (w of activeOverlayWords(); track $index) {
+                  @if (w.accent) {
+                    <span class="caption-accent">{{ w.text }}</span>
+                  } @else {
+                    <span>{{ w.text }}</span>
+                  }
+                  @if (!$last) {<span>{{ ' ' }}</span>}
+                }
+              } @else {
+                {{ activeCaptionPlainText() }}
+              }
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="transport">
+        <button
+          type="button"
+          class="play-btn"
+          (click)="togglePlay()"
+          [attr.aria-label]="isPlaying() ? 'Pause' : 'Play'"
+        >
+          <app-icon [name]="isPlaying() ? 'pause' : 'play'" [size]="18" />
+        </button>
+
+        <input
+          type="range"
+          class="scrubber"
+          min="0"
+          [max]="transportDurationMs()"
+          step="50"
+          [value]="currentTimeMs()"
+          (input)="onSeekTo($event)"
+          aria-label="Seek"
+        />
+
+        <span class="time-display">
+          {{ formatTimeMs(currentTimeMs()) }} / {{ formatTimeMs(transportDurationMs()) }}
+        </span>
+      </div>
+
+      <!-- F5: right-column control tabs. Video + transport stay above,
+           always visible, so the caption overlay is seen while on either tab. -->
+      <div class="panel-tabs" role="tablist">
+        <button
+          type="button" role="tab" class="panel-tab"
+          [class.active]="rightTab() === 'audio'"
+          [attr.aria-selected]="rightTab() === 'audio'"
+          (click)="setRightTab('audio')"
+        >Audio</button>
+        <button
+          type="button" role="tab" class="panel-tab"
+          [class.active]="rightTab() === 'captions'"
+          [attr.aria-selected]="rightTab() === 'captions'"
+          (click)="setRightTab('captions')"
+        >Captions</button>
+      </div>
+
+      @if (rightTab() === 'captions') {
+        <app-captions-panel
+          [rows]="captionRows()"
+          [styleId]="captionStyle()"
+          [burnIn]="captionBurnIn()"
+          [sampleText]="captionSampleText()"
+          [activeId]="activeCaptionId()"
+          (styleChange)="onCaptionStyleChange($event)"
+          (burnInChange)="onCaptionBurnInChange($event)"
+          (seek)="onCaptionSeek($event)"
+          (edit)="onCaptionEdit($event)"
+          (resetEdit)="onCaptionResetEdit($event)"
+        />
+      } @else {
+      <div class="audio-controls">
+        <button
+          type="button"
+          class="mute-btn"
+          (click)="toggleMute()"
+          [attr.aria-label]="muted() ? 'Unmute' : 'Mute'"
+        >
+          <app-icon [name]="muted() ? 'mute' : 'volume'" />
+        </button>
+        <input
+          type="range"
+          class="volume"
+          min="0"
+          max="1"
+          step="0.05"
+          [value]="volume()"
+          (input)="onVolumeChange($event)"
+          aria-label="Volume"
+        />
+
+        <!-- F4.5: A/B compare. Only meaningful once enhanced.wav exists. -->
+        @if (enhancedAvailable()) {
+          <div class="ab-toggle" role="group" aria-label="Compare original and noise-reduced audio">
+            <button
+              type="button"
+              class="ab-btn"
+              [class.active]="audioMode() === 'original'"
+              (click)="setAudioMode('original')"
+            >Original</button>
+            <button
+              type="button"
+              class="ab-btn"
+              [class.active]="audioMode() === 'enhanced'"
+              (click)="setAudioMode('enhanced')"
+            >Enhanced</button>
+          </div>
+        }
+      </div>
+      }
+    </aside>
+  </div>
+
+  @if (fillerModalOpen()) {
+    <app-filler-review-modal
+      [pendingFillers]="pendingFillersForModal()"
+      [transcriptWords]="transcript().words"
+      (cancel)="closeFillerModal()"
+      (confirm)="removeAcceptedFillers($event.accepted, $event.rejected)"
+    />
+  }
+
+  @if (exportModalOpen()) {
+    <app-export-modal
+      [projectId]="projectId()"
+      [videoPath]="videoPath()"
+      [videoName]="videoName()"
+      [outputDurationSec]="outputDurationSec()"
+      [cutDurationSec]="cutDurationSec()"
+      [cutCount]="cuts().length"
+      [studioSoundEnabled]="studioSoundEnabled()"
+      [captionMode]="exportCaptionMode()"
+      [captionStyleName]="captionStyle()"
+      [sourceHeight]="sourceVideoHeight()"
+      (close)="closeExportModal()"
+      (editCaptions)="onEditCaptionsFromExport()"
+    />
+  }
+</section>

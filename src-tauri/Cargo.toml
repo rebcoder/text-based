@@ -1,0 +1,27 @@
+[package]
+name = "textbased"
+version = "0.1.0"
+description = "TextBased — local desktop video editor for Indian creators."
+authors = ["rebcoder"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/rebcoder/rebcoder-clean-cut"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "textbased_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.0", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.11.0", features = ["protocol-asset"] }
+tauri-plugin-log = "2"
+tauri-plugin-shell = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"

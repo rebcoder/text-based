@@ -1,0 +1,184 @@
+.captions-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+/* -------- style picker (2x2) -------- */
+
+.style-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.style-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+}
+
+.style-card:hover {
+  border-color: var(--border-strong);
+}
+
+.style-card.selected {
+  border-color: var(--accent);
+  background: var(--bg-2);
+}
+
+/* The preview sits on a dark plate so white+stroke captions read like they
+   will over video. Fixed height so all four cards align. */
+.style-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-0);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Inline so inter-word spaces are preserved (flex items would collapse them). */
+.preview-text {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.style-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.style-card.selected .style-label {
+  color: var(--text-1);
+}
+
+/* -------- burn-in toggle -------- */
+
+.burn-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.burn-toggle input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+
+.burn-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.burn-desc code {
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+/* -------- segment list -------- */
+
+.caps-empty {
+  margin: var(--space-3) 0;
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.seg-hint {
+  margin: 0 0 var(--space-2);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--text-3);
+}
+
+.seg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  /* The panel lives in a fixed-height tab area; cap the list and scroll. */
+  max-height: 320px;
+}
+
+.seg-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.seg-row:hover {
+  background: var(--bg-1);
+}
+
+.seg-row.active {
+  background: var(--bg-2);
+}
+
+.seg-row.active .seg-text {
+  color: var(--text-1);
+}
+
+.seg-ts {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  min-width: 38px;
+}
+
+.seg-text {
+  flex: 1 1 auto;
+  font-size: 13px;
+  color: var(--text-2);
+  /* Long segments wrap to multiple lines rather than truncate (F5 4b). */
+  word-break: break-word;
+}
+
+.seg-reset {
+  flex: 0 0 auto;
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.cap-edit-input {
+  flex: 1 1 auto;
+  background: var(--bg-0);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 2px var(--space-2);
+}
+
+.cap-edit-input:focus {
+  outline: none;
+}

@@ -1,0 +1,36 @@
+[project]
+name = "textbased-sidecar"
+version = "0.1.0"
+description = "FastAPI sidecar for the TextBased desktop app — transcription, audio cleanup, export."
+requires-python = "==3.11.9"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "rebcoder" }]
+readme = "../README.md"
+
+# Runtime deps tracked in requirements.txt (single source of truth for both
+# pip installs and PyInstaller bundles). pyproject.toml stays minimal.
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "cli*"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+exclude = ["\\.venv", "build", "dist"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]

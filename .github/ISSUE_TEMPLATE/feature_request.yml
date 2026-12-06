@@ -1,0 +1,25 @@
+name: Feature request
+description: Propose something TextBased should do
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do in your editing flow that is slow, impossible, or annoying today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: markdown
+    attributes:
+      value: |
+        Out of scope, so we can save you the wait: cloud sync, collaboration, mobile or web versions, and feature parity with Descript. See the README roadmap for what is planned.

@@ -1,0 +1,280 @@
+<div class="modal-backdrop" (click)="onBackdropClick()">
+  <div
+    #dialogEl
+    class="modal-dialog export-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-modal-title"
+    (click)="onDialogClick($event)"
+  >
+    @switch (phase()) {
+
+      @case ('configure') {
+        <header class="modal-header">
+          <h2 id="export-modal-title">Export video</h2>
+          <p class="modal-subtitle">H.264 + AAC · MP4 · {{ estimatedSizeLabel() }}</p>
+        </header>
+
+        <div class="export-body">
+          @if (cancelNote()) {
+            <p class="cancel-note" role="status">{{ cancelNote() }}</p>
+          }
+
+          <!-- Summary: what this export will contain (spec 3b) -->
+          <dl class="export-summary">
+            <div class="summary-row">
+              <dt>Length</dt>
+              <dd>
+                {{ formatClockSec(outputDurationSec()) }}
+                @if (cutDurationSec() > 0.05) {
+                  <span class="summary-dim">· −{{ formatCutDuration(cutDurationSec()) }} removed ({{ cutCount() }} {{ cutCount() === 1 ? 'cut' : 'cuts' }})</span>
+                } @else {
+                  <span class="summary-dim">· no cuts</span>
+                }
+              </dd>
+            </div>
+            <div class="summary-row">
+              <dt>Audio</dt>
+              <dd>{{ audioSummary() }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Captions</dt>
+              <dd>
+                {{ captionSummary() }}
+                <button type="button" class="summary-link" (click)="editCaptions.emit()">Change</button>
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Format options -->
+          <div class="option-group" role="radiogroup" aria-label="Resolution">
+            <span class="option-label">Resolution</span>
+            <div class="segmented">
+              @for (r of ['720p', '1080p', '4k']; track r) {
+                <button
+                  type="button" role="radio"
+                  class="segment-btn"
+                  [class.active]="resolution() === r"
+                  [attr.aria-checked]="resolution() === r"
+                  [disabled]="r === '4k' && fourKDisabled()"
+                  [title]="r === '4k' ? fourKTooltip() : ''"
+                  (click)="setResolution($any(r))"
+                >{{ r === '4k' ? '4K' : r }}</button>
+              }
+            </div>
+          </div>
+
+          <div class="option-group" role="radiogroup" aria-label="Aspect ratio">
+            <span class="option-label">Aspect</span>
+            <div class="segmented">
+              @for (a of ['original', '16:9', '9:16', '1:1']; track a) {
+                <button
+                  type="button" role="radio"
+                  class="segment-btn"
+                  [class.active]="aspectRatio() === a"
+                  [attr.aria-checked]="aspectRatio() === a"
+                  (click)="setAspect($any(a))"
+                >{{ a === 'original' ? 'Original' : a }}</button>
+              }
+            </div>
+          </div>
+
+          <div class="option-group" role="radiogroup" aria-label="Quality">
+            <span class="option-label">Quality</span>
+            <div class="segmented">
+              @for (q of ['web', 'standard', 'high']; track q) {
+                <button
+                  type="button" role="radio"
+                  class="segment-btn"
+                  [class.active]="quality() === q"
+                  [attr.aria-checked]="quality() === q"
+                  (click)="setQuality($any(q))"
+                >{{ q === 'web' ? 'Web' : q === 'standard' ? 'Standard' : 'High' }}</button>
+              }
+            </div>
+          </div>
+
+          <!-- Destination -->
+          <div class="dest-group">
+            <label class="option-label" for="export-folder">Save to</label>
+            <div class="dest-row">
+              <input
+                id="export-folder"
+                class="dest-input"
+                type="text"
+                [value]="folder()"
+                (input)="onFolderInput($any($event.target).value)"
+                spellcheck="false"
+                aria-label="Destination folder"
+              />
+              @if (isTauri) {
+                <button type="button" class="tool-btn small" (click)="chooseFolder()">Choose…</button>
+              }
+            </div>
+            <label class="option-label" for="export-filename">Filename</label>
+            <input
+              id="export-filename"
+              class="dest-input"
+              type="text"
+              [value]="filename()"
+              (input)="onFilenameInput($any($event.target).value)"
+              spellcheck="false"
+              aria-label="Output filename"
+            />
+            @if (sanitizationChanged()) {
+              <p class="sanitized-note">Will be saved as <strong>{{ sanitizedFilename() }}</strong></p>
+            }
+          </div>
+
+          <!-- v1.1 A3: chapter markers for the YouTube description -->
+          <div class="chapters-section">
+            <button
+              type="button"
+              class="chapters-toggle"
+              (click)="toggleChapters()"
+              [attr.aria-expanded]="chaptersOpen()"
+            >
+              <span class="chapters-caret" aria-hidden="true">{{ chaptersOpen() ? '▾' : '▸' }}</span>
+              Chapters
+              @if (chapters(); as list) {
+                <span class="chapters-count">({{ list.length }})</span>
+              }
+            </button>
+
+            @if (chaptersOpen()) {
+              @if (chaptersLoading()) {
+                <p class="chapters-note" role="status">Detecting chapters…</p>
+              } @else if (chaptersError()) {
+                <p class="chapters-note chapters-err" role="alert">{{ chaptersError() }}</p>
+              } @else {
+                @if (chapters(); as list) {
+                  @if (list.length === 0) {
+                    <p class="chapters-note">No chapter breaks detected — chapters come from pauses longer than 1.5s.</p>
+                  } @else {
+                    <ul class="chapter-list">
+                      @for (ch of list; track ch.id) {
+                        <li class="chapter-row">
+                          <span class="chapter-time">{{ formatChapterTime(ch.output_ms) }}</span>
+                          <input
+                            class="chapter-title-input"
+                            type="text"
+                            [value]="chapterTitle(ch)"
+                            (input)="onChapterTitleInput(ch.id, $any($event.target).value)"
+                            [attr.aria-label]="'Title for chapter at ' + formatChapterTime(ch.output_ms)"
+                            spellcheck="false"
+                          />
+                        </li>
+                      }
+                    </ul>
+                    <div class="chapters-actions">
+                      <button type="button" class="tool-btn small" (click)="copyChaptersForYouTube()">
+                        {{ chaptersCopied() ? 'Copied ✓' : 'Copy for YouTube description' }}
+                      </button>
+                      @if (chaptersCopyError()) {
+                        <span class="chapters-note chapters-err" role="alert">{{ chaptersCopyError() }}</span>
+                      } @else if (list.length < 3) {
+                        <span class="chapters-note">YouTube needs at least 3 chapters to show them.</span>
+                      }
+                    </div>
+                  }
+                }
+              }
+            }
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          @if (configError()) {
+            <span class="config-error" role="alert">{{ configError() }}</span>
+          } @else if (!canExport()) {
+            <span class="config-hint">Choose a folder and filename to export.</span>
+          }
+          <button type="button" class="footer-btn ghost" (click)="requestDismiss()">Cancel</button>
+          <button
+            type="button"
+            class="footer-btn primary"
+            [disabled]="!canExport() || submitting()"
+            (click)="startExport()"
+          >Export</button>
+        </footer>
+      }
+
+      @case ('overwrite') {
+        <header class="modal-header">
+          <h2 id="export-modal-title">File already exists</h2>
+          <p class="modal-subtitle">{{ overwriteTarget() || outputPath() }}</p>
+        </header>
+        <div class="export-body">
+          <p class="overwrite-question">This file exists. Overwrite?</p>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="footer-btn ghost" (click)="declineOverwrite()">No, go back</button>
+          <button type="button" class="footer-btn primary" [disabled]="submitting()" (click)="confirmOverwrite()">Yes, overwrite</button>
+        </footer>
+      }
+
+      @case ('running') {
+        <header class="modal-header">
+          <h2 id="export-modal-title">Exporting…</h2>
+          <p class="modal-subtitle">{{ sanitizedFilename() }}</p>
+        </header>
+        <div class="export-body running-body" role="status" aria-live="polite">
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="progress() * 100"></div>
+          </div>
+          <p class="progress-line">
+            <span class="progress-pct">{{ progress() * 100 | number:'1.0-0' }}%</span>
+            <span class="progress-msg">{{ statusMessage() }}</span>
+            @if (formatEta()) {
+              <span class="progress-eta">· {{ formatEta() }}</span>
+            }
+          </p>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="footer-btn ghost" (click)="cancelExport()">Cancel export</button>
+        </footer>
+      }
+
+      @case ('success') {
+        <header class="modal-header">
+          <h2 id="export-modal-title"><span class="success-check"><app-icon name="check" [size]="20" /></span> Export complete</h2>
+          <p class="modal-subtitle">{{ resultFilename() }}</p>
+        </header>
+        <div class="export-body">
+          <p class="success-detail">
+            Saved to <span class="mono">{{ resultFolder() }}</span>
+            @if (result(); as r) {
+              <span class="summary-dim"> · {{ formatClockSec(r.duration_seconds) }} · {{ r.width }}×{{ r.height }}</span>
+            }
+          </p>
+          @if (result()?.srt_path) {
+            <p class="success-detail">Captions written alongside as <span class="mono">{{ result()!.srt_path!.split('/').pop() }}</span></p>
+          }
+          @if (actionError()) {
+            <p class="success-detail chapters-err" role="alert">{{ actionError() }}</p>
+          }
+        </div>
+        <footer class="modal-footer">
+          @if (isTauri) {
+            <button type="button" class="footer-btn ghost" (click)="revealInFinder()">Reveal in Finder</button>
+            <button type="button" class="footer-btn ghost" (click)="openFile()">Open file</button>
+          }
+          <button type="button" class="footer-btn primary" (click)="requestDismiss()">Done</button>
+        </footer>
+      }
+
+      @case ('error') {
+        <header class="modal-header">
+          <h2 id="export-modal-title"><span class="error-mark"><app-icon name="alert" [size]="20" /></span> Export failed</h2>
+        </header>
+        <div class="export-body">
+          <p class="error-detail" role="alert">{{ errorMessage() }}</p>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="footer-btn ghost" (click)="tryAgain()">Try again</button>
+          <button type="button" class="footer-btn primary" (click)="requestDismiss()">Close</button>
+        </footer>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="modal-backdrop" (click)="onBackdropClick()">
+  <div
+    #dialogEl
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="filler-modal-title"
+    (click)="onDialogClick($event)"
+  >
+    <header class="modal-header">
+      <h2 id="filler-modal-title">
+        Review verbal tics
+        <span
+          class="help-icon"
+          tabindex="0"
+          role="img"
+          aria-label="What gets detected"
+          title="Detects verbal habits like 'you know', 'actually', and 'I mean'. Not all spoken disfluencies appear in the transcript, so um/uh aren't detected here — you can still cut them manually from the transcript."
+        >?</span>
+      </h2>
+      <p class="modal-subtitle">
+        {{ totalCount() }} detected — verbal habits like 'you know', 'actually', 'I mean'
+      </p>
+    </header>
+
+    <ul class="filler-list" role="list">
+      @for (f of pendingFillers(); track f.id) {
+        @let ctx = contextSnippet(f);
+        <li class="filler-row">
+          <label class="filler-label">
+            <input
+              type="checkbox"
+              [checked]="isChecked(f.id)"
+              (change)="toggle(f.id)"
+              [attr.aria-label]="'Cut ' + f.phrase + ' at ' + formatTime(f.start_ms)"
+            />
+            <span class="filler-meta">
+              <span class="filler-time">{{ formatTime(f.start_ms) }}</span>
+              <span class="filler-phrase">{{ f.phrase }}</span>
+            </span>
+            <span class="filler-context">
+              <span class="ctx-before">{{ ctx.before }}</span>
+              <span class="ctx-match"> {{ ctx.matched }} </span>
+              <span class="ctx-after">{{ ctx.after }}</span>
+            </span>
+          </label>
+        </li>
+      }
+    </ul>
+
+    <footer class="modal-footer">
+      <button type="button" class="footer-btn ghost" (click)="cancel.emit()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="footer-btn ghost"
+        (click)="deselectAll()"
+        [disabled]="checkedCount() === 0"
+      >
+        Deselect all
+      </button>
+      <button
+        type="button"
+        class="footer-btn primary"
+        (click)="onConfirm()"
+        [disabled]="checkedCount() === 0"
+      >
+        Remove {{ checkedCount() }} verbal tic{{ checkedCount() === 1 ? '' : 's' }}
+      </button>
+    </footer>
+  </div>
+</div>

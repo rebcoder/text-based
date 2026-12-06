@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+#
+# Dev-mode wrapper for the TextBased Python sidecar.
+#
+# Tauri's externalBin contract requires the binary to live at this exact path
+# with the host target triple as a suffix. At `cargo build` time tauri-build
+# copies this script to `src-tauri/target/<profile>/textbased-sidecar`, so the
+# wrapper's location at runtime is NOT the same as its location in the repo.
+#
+# To stay robust, we walk up from $HERE looking for a directory that contains
+# `sidecar/app/main.py` — that marker uniquely identifies the repo root in
+# both layouts (source under src-tauri/binaries/ and copied under target/).
+#
+# There is no packaged build yet. When there is, a frozen sidecar binary
+# takes this file's place before `cargo tauri build` (see ADR 0012).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+DIR="$HERE"
+REPO_ROOT=""
+while [ "$DIR" != "/" ]; do
+  if [ -f "$DIR/sidecar/app/main.py" ] && [ -x "$DIR/sidecar/.venv/bin/python" ]; then
+    REPO_ROOT="$DIR"
+    break
+  fi
+  DIR="$(dirname "$DIR")"
+done
+
+if [ -z "$REPO_ROOT" ]; then
+  echo "textbased-sidecar: could not locate sidecar dir starting from $HERE" >&2
+  echo "textbased-sidecar: ensure sidecar/.venv exists (run scripts/dev.sh once)" >&2
+  exit 1
+fi
+
+# Run from the repo root so `sidecar` is the top-level package. Phase 2
+# route modules use absolute imports (`from sidecar.app.routes...`) which
+# only resolve when sidecar is on sys.path. Previously this script cd'd
+# into sidecar/ and ran `python -m app.main` — that broke once we added
+# cross-module absolute imports.
+cd "$REPO_ROOT"
+# --dev: this wrapper only exists in a source checkout, where the UI is served
+# by the Angular dev server; the flag lets that origin through (see main.py).
+exec "$REPO_ROOT/sidecar/.venv/bin/python" -m sidecar.app.main --dev "$@"

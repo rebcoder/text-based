@@ -1,0 +1,46 @@
+@switch (view().kind) {
+  @case ('empty') {
+    <app-empty-state
+      (fileChosen)="onFileChosen($event)"
+      (recentChosen)="onRecentChosen($event)"
+    />
+  }
+  @case ('starting') {
+    <section class="status-card">
+      <p>{{ view().kind === 'starting' ? $any(view()).message : '' }}</p>
+    </section>
+  }
+  @case ('transcribing') {
+    @let v = $any(view());
+    <app-transcription-progress
+      [jobId]="v.jobId"
+      [projectId]="v.projectId"
+      [videoName]="v.videoName"
+      (completed)="onTranscriptionCompleted($event)"
+      (aborted)="onTranscriptionAborted($event)"
+    />
+  }
+  @case ('editor') {
+    @let v = $any(view());
+    <app-transcript-editor
+      [projectId]="v.projectId"
+      [projectPath]="v.projectPath"
+      [transcript]="v.transcript"
+      [videoName]="v.videoName"
+      [videoPath]="v.videoPath"
+      [initialEdits]="v.edits"
+      [initialFillers]="v.fillers"
+      [initialAudio]="v.audio"
+      (back)="goEmpty()"
+    />
+  }
+  @case ('error') {
+    <section class="status-card error">
+      <h2>Something went wrong</h2>
+      <p>{{ $any(view()).message }}</p>
+      <button type="button" (click)="goEmpty()">Back to import</button>
+    </section>
+  }
+}
+
+<router-outlet />

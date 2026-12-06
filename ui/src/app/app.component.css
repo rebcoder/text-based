@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--bg-0);
+}
+
+.status-card {
+  max-width: 480px;
+  margin: 120px auto 0;
+  padding: var(--space-6);
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--text-1);
+}
+
+.status-card.error {
+  border-color: var(--cut-dim);
+}
+
+.status-card h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.status-card p {
+  margin: 0 0 var(--space-4);
+  color: var(--text-2);
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.status-card button {
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.status-card button:hover {
+  opacity: 0.9;
+}
+
+router-outlet {
+  display: none;
+}

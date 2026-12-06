@@ -1,0 +1,33 @@
+<section class="progress-shell">
+  <header class="progress-header">
+    <h1>Transcribing {{ videoName() }}</h1>
+    <p class="progress-tagline">
+      Audio is being processed locally on your machine. Nothing leaves your computer.
+    </p>
+  </header>
+
+  <div class="progress-card">
+    <div class="bar-track">
+      <div
+        class="bar-fill"
+        [style.width.%]="progress() * 100"
+      ></div>
+    </div>
+
+    <div class="progress-meta">
+      <span class="progress-pct">{{ (progress() * 100) | number:'1.0-0' }}%</span>
+      <span class="progress-eta">{{ formatEta() }}</span>
+    </div>
+
+    <p class="progress-status">{{ status() }}</p>
+  </div>
+
+  <button
+    type="button"
+    class="cancel-btn"
+    (click)="cancel()"
+    [disabled]="cancelling()"
+  >
+    {{ cancelling() ? 'Cancelling…' : 'Cancel' }}
+  </button>
+</section>

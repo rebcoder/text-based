@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Fraunces'; src: url('Fraunces-600.woff2') format('woff2'); font-weight: 600; }
+html, body { margin: 0; background: transparent; }
+.canvas { width: 1024px; height: 1024px; position: relative; }
+/* macOS Big Sur+ icon: artwork ~ 80% of canvas, squircle-ish corners (~22.4%) */
+.tile { position: absolute; left: 100px; top: 100px; width: 824px; height: 824px; border-radius: 185px; overflow: hidden; }
+.tile::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 2px 0 rgba(255,255,255,0.10), inset 0 -3px 0 rgba(0,0,0,0.35); }
+.t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-weight: 600; font-size: 640px; line-height: 1; letter-spacing: -0.02em; }
+/* variant 1: lime T on graphite */
+.v1 .tile { background: linear-gradient(160deg, #1c1c1c 0%, #0a0a0a 100%); }
+.v1 .t { color: #d4ff3a; transform: translateY(-2%); }
+/* variant 2: graphite T on lime */
+.v2 .tile { background: linear-gradient(160deg, #e2ff6b 0%, #c6f227 100%); }
+.v2 .t { color: #0a0a0a; transform: translateY(-2%); }
+/* variant 3: lime T with a "cut" — a slanted gap through the stem, the product idea in one mark */
+.v3 .tile { background: linear-gradient(160deg, #1c1c1c 0%, #0a0a0a 100%); }
+.v3 .t { color: #d4ff3a; transform: translateY(-2%); }
+.v3 .cut { position: absolute; left: 50%; top: 55%; width: 300px; height: 34px; margin-left: -150px; background: #0e0e0e; transform: rotate(-14deg); border-radius: 17px; }
+.v3 .cut::after { content:''; position:absolute; left: 16px; right: 16px; top: 13px; height: 8px; border-radius: 4px; background: #ff5a3a; }
+</style></head><body>
+<div id="v1" class="canvas v1"><div class="tile"><div class="t">T</div></div></div>
+<div id="v2" class="canvas v2"><div class="tile"><div class="t">T</div></div></div>
+<div id="v3" class="canvas v3"><div class="tile"><div class="t">T</div><div class="cut"></div></div></div>
+</body></html>

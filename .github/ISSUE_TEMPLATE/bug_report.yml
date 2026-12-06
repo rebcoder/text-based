@@ -1,0 +1,59 @@
+name: Bug report
+description: Something broke or behaved wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks. The more of this you fill in, the faster it gets fixed.
+  - type: input
+    id: version
+    attributes:
+      label: TextBased version or commit
+      placeholder: v0.1.0, or the short commit hash if built from source
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS, Apple Silicon
+        - macOS, Intel
+        - Windows x64
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: media
+    attributes:
+      label: Video format and length
+      placeholder: "MP4 (H.264/AAC), 1080p, 12 minutes"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Import ...
+        2. Select words ... press Delete
+        3. Export ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Sidecar log
+      description: Run the app from a terminal with `./scripts/dev.sh` and paste the lines around the failure. Lines start with `sidecar:`.
+      render: text
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Footage
+      options:
+        - label: Nothing I pasted here contains confidential footage or transcript text.
+          required: true

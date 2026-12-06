@@ -1,0 +1,169 @@
+/* Global styles. Design tokens are loaded separately via angular.json's
+   `styles` array (see ../../design/tokens.css). Component-specific styling
+   stays in each component's .css file. */
+
+/* Brand fonts bundled locally (UI/UX audit M1). Without these, the app only
+   renders Fraunces / Geist / JetBrains Mono on machines where they happen to
+   be installed — a customer's MacBook silently falls back to system faces,
+   and the dev never sees it. Self-hosted woff2 (latin subsets) keeps the
+   no-network promise. Only the weights/styles the design system actually
+   uses are shipped. `swap` avoids invisible text on first paint.
+   NOTE: the F6 caption burn-in renderer (sidecar caption_render.py) uses
+   Pillow with system TTFs, not these woff2 — exact preview↔burn-in font
+   parity is a known follow-up (listed in CONTRIBUTING.md). */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/Fraunces-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/Fraunces-500-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Geist-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/Geist-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/Geist-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-500.woff2') format('woff2');
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Global keyboard-focus ring. Without this, buttons/cards/tabs/checkboxes
+   fall back to the WebView's default blue (off-brand, ~3.3:1 on the dark
+   palette). One lime rule makes every focusable on-brand and AA-visible;
+   components with their own :focus-visible (inputs) still override. Only
+   keyboard focus, never mouse (:focus-visible, not :focus). UI/UX audit M3. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code, pre {
+  font-family: var(--font-mono);
+}
+
+/* Motion is a courtesy, never a requirement. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* -------- F5 caption styles (the 4 presets) --------
+   Shared by the captions-panel preview cards AND the editor's video overlay,
+   so the look is defined once. These set the LOOK (font, weight, casing,
+   stroke/shadow, colour) only — font-SIZE and POSITION are set by each
+   context (small in a card, large + bottom-% over the video). Casing is CSS
+   here; the stored/edited caption text stays as-transcribed. See ADR-less
+   PRD §F5.2 + the F5 build spec's Phase 3d style table. */
+.caption-default,
+.caption-highlight,
+.caption-editorial,
+.caption-code {
+  color: #ffffff;
+  /* Wrap at spaces; only break inside a word if a single word can't fit. */
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* Default + Highlight: bold sans, all-caps, black stroke behind the fill so
+   it reads on light OR dark video. paint-order keeps the stroke under the
+   glyph. */
+.caption-default,
+.caption-highlight {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+  -webkit-text-stroke: 2px #000000;
+  paint-order: stroke fill;
+}
+
+/* Code: mono, lowercase, same stroke treatment. */
+.caption-code {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: lowercase;
+  -webkit-text-stroke: 2px #000000;
+  paint-order: stroke fill;
+}
+
+/* Editorial: serif italic, soft shadow instead of a hard stroke. The UI
+   capitalizes the first letter for a sentence feel (transcripts are
+   lowercase); we use ::first-letter rather than text-transform so only the
+   leading character changes. */
+.caption-editorial {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-style: italic;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.caption-editorial::first-letter {
+  text-transform: uppercase;
+}
+
+/* Highlight's emphasized word: accent plate, dark text, no stroke. Literal
+   colours on purpose: the overlay must match the burn-in renderer
+   (sidecar caption_render._ACCENT) in BOTH themes. */
+.caption-accent {
+  background: #d4ff3a;
+  color: #0a0a0a;
+  padding: 0 0.18em;
+  border-radius: 3px;
+  -webkit-text-stroke: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

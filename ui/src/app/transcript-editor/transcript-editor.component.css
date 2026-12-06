@@ -1,0 +1,639 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.editor-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5);
+  box-sizing: border-box;
+  gap: var(--space-4);
+}
+
+.editor-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.back-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-1);
+  color: var(--text-2);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.back-btn:hover {
+  background: var(--bg-2);
+  color: var(--text-1);
+}
+
+.editor-title h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  margin: 0;
+  color: var(--text-1);
+}
+
+.editor-meta {
+  margin: 2px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+}
+
+.cut-stat {
+  color: var(--cut);
+}
+
+.header-tools {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+.tool-btn {
+  /* inline-flex + gap so the M7 SVG icon and the text label align on a
+     shared center line (icon buttons stay square via the same rule). */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-1);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.tool-btn:hover:not(:disabled) {
+  background: var(--bg-2);
+  border-color: var(--border-strong);
+}
+
+.tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* F3 — emphasize the filler-remove button. The accent + warm border
+   makes it obvious it's a "do something" action, not a passive
+   navigation control. */
+.tool-btn.filler-btn {
+  background: var(--bg-2);
+  color: var(--filler);
+  border-color: var(--filler);
+  font-weight: 500;
+}
+
+/* F6: Export is the app's terminal action — full accent, like the modal's
+   primary footer button. */
+.tool-btn.export-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.tool-btn.export-btn:hover {
+  opacity: 0.9;
+}
+
+.tool-btn.filler-btn:hover {
+  background: var(--filler);
+  color: var(--bg-0);
+}
+
+.tool-btn.small {
+  padding: var(--space-1) var(--space-2);
+  font-size: 12px;
+  min-width: 28px;
+}
+
+/* -------- search / replace bar -------- */
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  flex: 0 0 auto;
+}
+
+.find-input,
+.replace-input {
+  flex: 1 1 0;
+  min-width: 0;
+  /* Cap the field — a 3-char query doesn't need a 1000px input (audit P2). */
+  max-width: 320px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-2);
+  color: var(--text-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.find-input:focus,
+.replace-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.match-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+  min-width: 80px;
+  text-align: right;
+}
+
+.help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-3);
+  color: var(--text-2);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  cursor: help;
+}
+
+.close-search {
+  margin-left: var(--space-2);
+  font-size: 14px;
+}
+
+/* search-match: dim orange ring on every match */
+.word.search-match {
+  background: var(--filler);
+  color: var(--bg-0);
+}
+
+/* active match: brighter outline so it stands out */
+.word.search-match-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* When a match is also playing/selected/cut, the search highlight wins
+   visually so the user can see what they're searching across. */
+.word.search-match.playing,
+.word.search-match.selected,
+.word.search-match.cut {
+  background: var(--filler);
+  color: var(--bg-0);
+}
+
+/* -------- two-column body: transcript + video -------- */
+
+.editor-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+  gap: var(--space-5);
+}
+
+.transcript-panel {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+/* Panel header: speaker on the left, the how-to-edit hint on the right.
+   Wraps to two lines on a narrow window rather than crushing the hint. */
+.transcript-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin: 0 0 var(--space-3);
+}
+
+.speaker-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin: 0;
+}
+
+/* The core interaction is otherwise undiscoverable — quiet, but always
+   present. Never competes with the transcript itself. */
+.edit-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-family: var(--font-ui);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.edit-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--text-2);
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 3px 5px;
+}
+
+.transcript-body {
+  margin: 0;
+  /* Cap the measure at ~72ch and center it — a full-panel-width line is
+     tiring to read over a long editing session (audit P1). */
+  max-width: 72ch;
+  margin-inline: auto;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  /* `overflow-wrap: break-word` is defense against unbreakable tokens
+     (URLs); normal wrapping happens at the &ngsp; between word spans
+     (see the B1 fix — a plain space is stripped by Angular). */
+  overflow-wrap: break-word;
+}
+
+.word {
+  border-radius: 3px;
+  padding: 1px 1px;
+  cursor: pointer;
+  user-select: none;
+  /* Disable native text selection so it doesn't fight our drag-to-select. */
+  -webkit-user-select: none;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+/* A lime wash on hover — the old --bg-2 on --bg-1 was ~1.05:1, invisible,
+   so nothing signalled "words are buttons" (the whole F2 mental model).
+   UI/UX audit M4. */
+.word:hover {
+  background: var(--accent-tint-weak);
+}
+
+.word.selected {
+  /* A wash plus an underline instead of a solid block: the words stay
+     readable while selected, and the accent line says "this is what
+     Delete will act on". */
+  background: var(--accent-tint);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  color: var(--text-1);
+}
+
+.word.cut {
+  text-decoration: line-through;
+  text-decoration-color: var(--cut);
+  text-decoration-thickness: 2px;
+  opacity: 0.45;
+}
+
+/* F3 filler — warm-orange wavy underline. Stays visible on accepted
+   AND rejected fillers per F3 prompt 3f (the underline is a permanent
+   detection hint, separate from cut state). */
+.word.filler {
+  text-decoration: underline wavy var(--filler);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* When a filler is also cut, the line-through (the stronger signal)
+   wins — F3 prompt trip-up #4 explicitly accepts this resolution.
+   `text-decoration: line-through` overrides the underline. */
+.word.filler.cut {
+  text-decoration: line-through;
+  text-decoration-color: var(--cut);
+  text-decoration-thickness: 2px;
+}
+
+/* Selected-and-cut: the selection ring stays visible so users can see
+   which cuts they're about to toggle off. */
+.word.selected.cut {
+  opacity: 0.7;
+}
+
+.word.playing {
+  background: var(--accent);
+  color: var(--on-accent);
+  /* No animation — flashing colors are bad accessibility. */
+}
+
+/* Playing wins over selected (rare; you'd have to drag-select onto the
+   current playhead while video is playing). */
+.word.playing.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.word-gap {
+  /* A regular space character that the browser can wrap at. Don't apply
+     `white-space: pre` here — that preserves the space but disables wrap
+     at it, which makes long transcript lines overflow the panel. */
+}
+
+/* -------- video panel (right) -------- */
+
+.video-panel {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-self: start;
+  /* Sticky so it stays visible as the transcript scrolls. */
+  position: sticky;
+  top: 0;
+}
+
+.video-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* So the caption overlay can size relative to the VIDEO width (cqw),
+     not the viewport — works for 16:9 and 9:16 alike. */
+  container-type: inline-size;
+}
+
+/* -------- F5: live caption overlay -------- */
+
+.caption-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;                 /* % of video height → aspect-ratio agnostic */
+  display: flex;
+  justify-content: center;
+  padding: 0 6%;
+  pointer-events: none;        /* never intercept video/transport clicks */
+  font-size: clamp(15px, 6cqw, 34px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.caption-overlay.caption-editorial {
+  bottom: 18%;
+}
+
+.caption-box {
+  display: inline-block;
+  max-width: 100%;
+  /* Long lines wrap at spaces (F5 4b) rather than shrink or clip. */
+  overflow-wrap: break-word;
+}
+
+.video-wrap video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+.transport {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.play-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s ease;
+}
+
+.play-btn:hover {
+  opacity: 0.9;
+}
+
+.scrubber,
+.volume {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scrubber {
+  width: 100%;
+  height: 18px;
+}
+
+.scrubber::-webkit-slider-runnable-track,
+.volume::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--bg-3);
+  border-radius: 999px;
+}
+
+.scrubber::-webkit-slider-thumb,
+.volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-1);
+  margin-top: -5px;
+}
+
+.time-display {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* -------- F5: right-column control tabs -------- */
+
+.panel-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-tab {
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-3);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.panel-tab:hover {
+  color: var(--text-2);
+}
+
+.panel-tab.active {
+  color: var(--text-1);
+  border-bottom-color: var(--accent);
+}
+
+.audio-controls {
+  display: grid;
+  /* mute · volume · A/B compare (3rd column collapses when no enhanced audio) */
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.mute-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--text-1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.mute-btn:hover {
+  background: var(--bg-3);
+}
+
+.volume {
+  width: 100%;
+  height: 16px;
+}
+
+/* -------- F4: Studio Sound (noise reduction) -------- */
+
+.tool-btn.studio-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--text-1);
+}
+
+.studio-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-1);
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.studio-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: studio-spin 0.7s linear infinite;
+}
+
+@keyframes studio-spin {
+  to { transform: rotate(360deg); }
+}
+
+.studio-eta {
+  color: var(--text-3);
+}
+
+.studio-error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 12px;
+  color: var(--cut);
+  cursor: help;
+  white-space: nowrap;
+}
+
+/* The enhanced track is audio-only and driven programmatically — never
+   shown. Kept in the DOM so its element is always available to sync. */
+.enhanced-audio {
+  display: none;
+}
+
+/* -------- F4.5: A/B compare segmented control -------- */
+
+.ab-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.ab-btn {
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-1);
+  color: var(--text-2);
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ab-btn:hover:not(.active) {
+  background: var(--bg-2);
+  color: var(--text-1);
+}
+
+.ab-btn.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ab-btn + .ab-btn {
+  border-left: 1px solid var(--border);
+}

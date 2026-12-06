@@ -1,0 +1,92 @@
+.progress-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5);
+}
+
+.progress-header h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 32px;
+  margin: 0 0 var(--space-2);
+  color: var(--text-1);
+}
+
+.progress-tagline {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.progress-card {
+  padding: var(--space-5);
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bar-track {
+  height: 8px;
+  background: var(--bg-3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+}
+
+.progress-pct {
+  font-size: 24px;
+  color: var(--text-1);
+}
+
+.progress-eta {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.progress-status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+}
+
+.cancel-btn {
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  color: var(--text-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  background: var(--cut-dim);
+  border-color: var(--cut);
+  color: var(--text-1);
+}
+
+.cancel-btn:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
