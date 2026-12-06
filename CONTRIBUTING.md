@@ -6,8 +6,8 @@ rules below exist to keep it shippable, not to gatekeep.
 ## Setup
 
 ```bash
-git clone https://github.com/rebcoder/TextBased.git
-cd TextBased
+git clone https://github.com/rebcoder/text-based.git
+cd text-based
 ./scripts/dev.sh     # creates sidecar/.venv, installs UI deps, starts the app
 ```
 

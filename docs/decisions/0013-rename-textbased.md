@@ -59,7 +59,7 @@ idempotency.
 
 - **The repository name and the product-spec filename** kept the old
   working name at the time of this ADR. Both were renamed to TextBased on
-  2026-12-06 (the repository is `rebcoder/TextBased`).
+  2026-12-06 (the repository is `rebcoder/text-based`).
 - **`.ccproj` project extension** — "cc" no longer stands for anything, but
   changing it would break every existing project bundle and buys nothing
   functional. Keep it. If it is ever changed, do it with a migration like

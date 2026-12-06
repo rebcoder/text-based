@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-lightgrey" alt="Platform: macOS Apple Silicon">
   <img src="https://img.shields.io/badge/status-pre--release-orange" alt="Status: pre-release">
-  <a href="https://github.com/rebcoder/TextBased/actions/workflows/ci.yml"><img src="https://github.com/rebcoder/TextBased/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/rebcoder/text-based/actions/workflows/ci.yml"><img src="https://github.com/rebcoder/text-based/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
 <p align="center">
@@ -102,8 +102,8 @@ A project is a `.ccproj` folder holding the transcript, edits, fillers, captions
 Requirements: macOS 13 or newer on Apple Silicon, Rust 1.77.2+, Node 20+, Python 3.11.9 (via pyenv), FFmpeg 6+ (with libx264) on your PATH, and about 5 GB of disk for Python dependencies and models.
 
 ```bash
-git clone https://github.com/rebcoder/TextBased.git
-cd TextBased
+git clone https://github.com/rebcoder/text-based.git
+cd text-based
 ./scripts/dev.sh
 ```
 
