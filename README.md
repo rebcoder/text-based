@@ -43,7 +43,7 @@ Select words and press Delete: they are struck through in the transcript and ski
 TextBased finds verbal tics such as *you know*, *I mean*, *actually*, *basically* and *literally*, plus a Hindi and Hinglish list (*matlab*, *yaar*, *toh*, *accha*). You review each one in context, accept or reject it, and remove the rest in one go.
 
 <p align="center">
-  <img src="docs/images/verbal-tics.png" alt="The verbal tics review dialog listing three detected fillers, each shown in its sentence with a checkbox" width="760">
+  <img src="docs/images/verbal-tics.png" alt="The verbal tics review dialog listing five detected tics (you know, I mean, actually, basically), each shown in its sentence with a checkbox" width="760">
 </p>
 
 ### Captions and export
