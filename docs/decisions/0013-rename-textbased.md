@@ -57,9 +57,9 @@ idempotency.
 
 ## Deliberately NOT changed (do with the repo rename, or never)
 
-- **Repo slug `rebcoder-clean-cut`** and the PRD filename
-  `rebcoder-clean-cut-PRD.md` — the owner will rename the GitHub repo
-  separately; the local clone dir and the PRD filename move with it.
+- **The repository name and the product-spec filename** kept the old
+  working name at the time of this ADR. Both were renamed to TextBased on
+  2026-12-06 (the repository is `rebcoder/TextBased`).
 - **`.ccproj` project extension** — "cc" no longer stands for anything, but
   changing it would break every existing project bundle and buys nothing
   functional. Keep it. If it is ever changed, do it with a migration like

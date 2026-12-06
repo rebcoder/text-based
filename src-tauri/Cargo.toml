@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "TextBased — local desktop video editor for Indian creators."
 authors = ["rebcoder"]
 license = "GPL-3.0-or-later"
-repository = "https://github.com/rebcoder/rebcoder-clean-cut"
+repository = "https://github.com/rebcoder/TextBased"
 edition = "2021"
 rust-version = "1.77.2"
 
