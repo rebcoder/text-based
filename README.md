@@ -40,7 +40,7 @@ Select words and press Delete: they are struck through in the transcript and ski
 
 ### Remove verbal tics
 
-TextBased finds fillers such as *like* and *you know*, plus a Hindi and Hinglish list (*matlab*, *yaar*, *toh*, *accha*). You review each one in context, accept or reject it, and remove the rest in one go.
+TextBased finds verbal tics such as *you know*, *I mean*, *actually*, *basically* and *literally*, plus a Hindi and Hinglish list (*matlab*, *yaar*, *toh*, *accha*). You review each one in context, accept or reject it, and remove the rest in one go.
 
 <p align="center">
   <img src="docs/images/verbal-tics.png" alt="The verbal tics review dialog listing three detected fillers, each shown in its sentence with a checkbox" width="760">
@@ -117,6 +117,19 @@ sidecar/.venv/bin/python -m pytest -c sidecar/pytest.ini        # backend, ~380 
 cd ui && npx playwright install chromium                        # once
 cd ui && npx playwright test                                    # end-to-end UI, 31 tests
 ```
+
+The backend suite needs no footage. The end-to-end suite needs one short talking-head clip saved as `samples/test-1.mp4` (see [samples/README.md](samples/README.md)); footage is never committed to this repository.
+
+## Known limitations
+
+- **macOS on Apple Silicon only.** Nothing has been built or run on Windows, Intel Macs or Linux yet.
+- **No installer.** You build from source, and FFmpeg has to be installed separately.
+- **Transcription runs on the CPU.** On an M-series Mac it measured at about real time on short clips, so expect a 10-minute video to take around 10 minutes.
+- **Videos up to 2 hours and 5 GB**, MP4 or MOV, one speaker.
+- **Hindi is unvalidated.** The Hindi and Hinglish paths are implemented and tested on synthetic input, not yet on real recordings.
+- **Burned-in captions are Latin script only.** Other scripts export as an SRT file instead.
+- **Plain *um* and *uh* are not detected**, because the speech model leaves them out of the transcript ([ADR 0008](docs/decisions/0008-f3-scope-narrowing.md)). Word and phrase tics such as *actually* and *you know* are.
+- **Noise reduction is a denoiser**, not a studio-voice generator ([ADR 0009](docs/decisions/0009-f4-engine-afftdn.md)).
 
 ## Roadmap
 

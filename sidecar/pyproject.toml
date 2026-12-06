@@ -7,8 +7,8 @@ license = { text = "GPL-3.0-or-later" }
 authors = [{ name = "rebcoder" }]
 readme = "../README.md"
 
-# Runtime deps tracked in requirements.txt (single source of truth for both
-# pip installs and PyInstaller bundles). pyproject.toml stays minimal.
+# Runtime deps are tracked in requirements.txt (the single source of truth).
+# pyproject.toml stays minimal.
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]

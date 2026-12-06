@@ -6,8 +6,8 @@ This directory holds video and audio files used for local development and QA. Ev
 
 Use a flat, numbered pattern so test scripts can iterate:
 
-- `test-1.mp4`, `test-2.mp4`, ... — talking-head footage for F1–F6
-- `test-clip.wav` — auto-generated synthetic clip from the M0.5 verify script (see [`docs/setup.md`](../docs/setup.md#whisperx-install))
+- `test-1.mp4`, `test-2.mp4`, ... — talking-head footage for F1–F6. `test-1.mp4` is the one the Playwright end-to-end suite looks for.
+- `test-clip.wav` — auto-generated synthetic clip for the WhisperX verify script (see [`docs/setup.md`](../docs/setup.md#whisperx-install))
 
 If you have a clip you want to keep across local resets, give it a clearly named prefix like `keep-podcast-intro.mp4` so it's obvious it's deliberate.
 
@@ -19,7 +19,7 @@ For meaningful F1–F6 testing:
 |---|---|
 | Duration | 30–90 seconds (long enough for real speech patterns, short enough to iterate fast) |
 | Resolution | 1080p (1920×1080) preferred — matches the default export target |
-| Audio | Natural speech in a normal room (not a studio). Room tone, occasional mic noise, natural pauses are good — they're what Studio Sound (F4) is built to clean up. |
+| Audio | Natural speech in a normal room (not a studio). Room tone, occasional mic noise, natural pauses are good — they're what noise reduction (F4) is built to clean up. |
 | Accent | Indian English — this is the primary user persona and a hard accuracy requirement |
 | Content | Should include 2–3 real filler words ("um", "uh", "actually", "you know") and at least one moment worth cutting (a flubbed sentence, long pause, or tangent) so F2/F3 have something to bite on |
 | Speakers | One — multi-speaker / diarization is explicitly out of scope for v1 |
@@ -76,7 +76,7 @@ say -v Samantha \
 ffmpeg -i /tmp/clip.aiff -ac 1 -ar 16000 samples/test-clip.wav
 ```
 
-This is what M0.5's verify script uses as its baseline clip — speed-and-correctness sanity, not accent validation.
+This is what `sidecar/cli/verify_whisperx.py` uses as its baseline clip — speed-and-correctness sanity, not accent validation.
 
 ## Model weight cache (not in this directory)
 
