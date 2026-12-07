@@ -20,8 +20,8 @@ For meaningful F1–F6 testing:
 | Duration | 30–90 seconds (long enough for real speech patterns, short enough to iterate fast) |
 | Resolution | 1080p (1920×1080) preferred — matches the default export target |
 | Audio | Natural speech in a normal room (not a studio). Room tone, occasional mic noise, natural pauses are good — they're what noise reduction (F4) is built to clean up. |
-| Accent | Indian English — this is the primary user persona and a hard accuracy requirement |
-| Content | Should include 2–3 real filler words ("um", "uh", "actually", "you know") and at least one moment worth cutting (a flubbed sentence, long pause, or tangent) so F2/F3 have something to bite on |
+| Accent | Indian English — this is the primary user persona, and transcription accuracy on it has not been measured yet |
+| Content | Should include 2–3 real verbal tics ("actually", "basically", "you know"; plain "um" and "uh" don't count, because the speech model leaves them out of the transcript) and at least one moment worth cutting (a flubbed sentence, long pause, or tangent) so F2/F3 have something to bite on |
 | Speakers | One — multi-speaker / diarization is explicitly out of scope for v1 |
 
 The fastest way to get a usable sample: record yourself on your phone or webcam for 60 seconds, talking through how you'd intro a video on a topic you care about. Don't rehearse — natural fillers and reflows are exactly what we want to test against.

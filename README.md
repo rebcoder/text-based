@@ -24,7 +24,7 @@
   </picture>
 </p>
 
-TextBased is a desktop editor for talking-head video. It transcribes your recording, shows you the words, and lets you cut the video by deleting them. It also removes filler words, reduces background noise, adds captions and writes chapter markers. It is built for Indian creators first: tuned for Indian English and Hinglish, and it works fully offline.
+TextBased is a desktop editor for talking-head video. It transcribes your recording, shows you the words, and lets you cut the video by deleting them. It also removes filler words, reduces background noise, adds captions and writes chapter markers. It is built for Indian creators first: alongside English verbal tics it looks for Hinglish ones like *matlab* and *yaar*, it has a Hindi mode, and after a one-time model download it works fully offline.
 
 > **Status: pre-release.** Works end to end on macOS Apple Silicon. Windows x64 is planned but not yet built. There are no installers yet, so you build from source (about 15 minutes, [see below](#build-from-source)).
 
@@ -40,7 +40,7 @@ Select words and press Delete: they are struck through in the transcript and ski
 
 ### Remove verbal tics
 
-TextBased finds verbal tics such as *you know*, *I mean*, *actually*, *basically* and *literally*, plus a Hindi and Hinglish list (*matlab*, *yaar*, *toh*, *accha*). You review each one in context, accept or reject it, and remove the rest in one go.
+TextBased finds verbal tics such as *you know*, *I mean*, *actually*, *basically* and *literally*, plus a Hindi and Hinglish list (*matlab*, *yaar*, *toh*, *accha*) that has not yet been tested on real recordings. You review each one in context, accept or reject it, and remove the rest in one go.
 
 <p align="center">
   <img src="docs/images/verbal-tics.png" alt="The verbal tics review dialog listing five detected tics (you know, I mean, actually, basically), each shown in its sentence with a checkbox" width="760">
@@ -62,7 +62,7 @@ TextBased finds verbal tics such as *you know*, *I mean*, *actually*, *basically
       <strong>Captions.</strong> Four styles with a live preview on the video. Click a line to jump there, double-click to fix its text. Burn them into the video or export an <code>.srt</code> file. Burned-in captions are Latin script only for now; Hindi in Devanagari exports as SRT.
     </td>
     <td valign="top">
-      <strong>Export.</strong> H.264/AAC MP4 at 720p, 1080p or 4K, in the original shape or cropped to 16:9, 9:16 or 1:1. Cuts are sample-accurate on audio and frame-accurate on video. Cancel any time; no partial files are left behind.
+      <strong>Export.</strong> H.264/AAC MP4 at 720p, 1080p or 4K, in the original shape or cropped to 16:9, 9:16 or 1:1. 4K needs a source at least 1440p tall; it never upscales. Cuts are sample-accurate on audio and frame-accurate on video. Cancel any time; no partial files are left behind.
     </td>
   </tr>
 </table>
@@ -83,7 +83,7 @@ Screenshots show the synthetic sample project used by the test suite.
 
 ## Privacy
 
-Everything runs locally: transcription, audio cleanup, export. The only network access is a one-time download of the speech models on first use (about 1.8 GB, plus about 1.2 GB more the first time you transcribe Hindi). There is no account, no telemetry, no cloud processing.
+Everything runs locally: transcription, audio cleanup, export. Once the app is built, its only network access is a one-time download of the speech models on first use (about 1.8 GB, plus about 1.2 GB more the first time you transcribe Hindi). There is no account, no telemetry, no cloud processing.
 
 ## How it works
 
@@ -125,8 +125,9 @@ The backend suite needs no footage. The end-to-end suite needs one short talking
 - **macOS on Apple Silicon only.** Nothing has been built or run on Windows, Intel Macs or Linux yet.
 - **No installer.** You build from source, and FFmpeg has to be installed separately.
 - **Transcription runs on the CPU.** On an M-series Mac it measured at about real time on short clips, so expect a 10-minute video to take around 10 minutes.
+- **Transcription is not tuned for Indian accents.** It uses the standard multilingual Whisper `medium` model, and its accuracy on Indian English has not been measured yet.
 - **Videos up to 2 hours and 5 GB**, MP4 or MOV, one speaker.
-- **Hindi is unvalidated.** The Hindi and Hinglish paths are implemented and tested on synthetic input, not yet on real recordings.
+- **Hindi and Hinglish are unvalidated.** The Hindi and Hinglish paths are implemented and tested on synthetic input, not yet on real recordings.
 - **Burned-in captions are Latin script only.** Other scripts export as an SRT file instead.
 - **Plain *um* and *uh* are not detected**, because the speech model leaves them out of the transcript ([ADR 0008](docs/decisions/0008-f3-scope-narrowing.md)). Word and phrase tics such as *actually* and *you know* are.
 - **Noise reduction is a denoiser**, not a studio-voice generator ([ADR 0009](docs/decisions/0009-f4-engine-afftdn.md)).
@@ -135,7 +136,8 @@ The backend suite needs no footage. The end-to-end suite needs one short talking
 
 - Windows x64 build
 - Signed installers and auto-update
-- Hindi and Hinglish validation on real recordings
+- Measure transcription accuracy on real Indian English recordings
+- Hindi and Hinglish validation on real recordings, and a Hindi-tuned speech model
 - Second noise-reduction engine (DeepFilterNet) behind an A/B switch
 - Reorder by cut and paste in the transcript
 

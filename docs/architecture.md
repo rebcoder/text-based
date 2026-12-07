@@ -85,7 +85,7 @@ A project is a `.ccproj` directory under `~/TextBased/Projects`. (The extension 
 
 ## What is deliberately not here
 
-- No cloud component, no account, no telemetry. The only network access is the one-time model download from Hugging Face on first transcription.
+- No cloud component, no account, no telemetry. The only network access is a one-time download of the speech models: the Whisper model (from Hugging Face) and the English alignment model (from PyTorch's model host) on first transcription, and a Hindi alignment model (from Hugging Face) the first time you transcribe Hindi. The voice-activity model ships inside WhisperX.
 - No background daemon and no shared state across app instances.
 - No plugin system.
 - No installer pipeline yet: the app is built and run from source. Signed installers, auto-update and the Windows build are deferred, see [`decisions/0012-deferred-and-research.md`](decisions/0012-deferred-and-research.md).

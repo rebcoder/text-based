@@ -48,7 +48,7 @@ working, not failing.
   scope change) gets a short file in `docs/decisions/`. Copy the shape of the
   existing ones.
 - **No new dependency without a reason.** In the PR, state why, its license,
-  and its size. Permissive licenses only (the app is GPL-3.0, but we still
+  and its size. Permissive licenses only (the app is GPL-3.0-or-later, but we still
   avoid pulling in copyleft that would surprise downstream users).
 - **Errors are for users.** An error message says what happened and what to
   do next, never just "Failed to X".

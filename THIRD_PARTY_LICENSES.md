@@ -44,7 +44,7 @@ holders and the full OFL text are in
 FFmpeg (LGPL-2.1-or-later, or GPL-2.0-or-later when built with libx264) is
 called as a separate process and is not bundled in this repository. The
 export path uses libx264, so a GPL build of FFmpeg is required; that is
-compatible with this project's GPL-3.0 license.
+compatible with this project's GPL-3.0-or-later license.
 
 ## Runtime models
 

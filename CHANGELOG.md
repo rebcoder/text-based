@@ -11,10 +11,13 @@ under the working name CleanCut (renamed to TextBased in ADR 0013).
 
 ### Added
 - Import MP4/MOV (up to 2 hours) and transcribe on-device with WhisperX,
-  word-level timestamps, language auto-detect / English / Hindi.
+  word-level timestamps, language auto-detect / English / Hindi. Uses the
+  standard Whisper `medium` model; accuracy on Indian English is not yet
+  measured, and Hindi is not yet validated on real recordings.
 - Edit by transcript: select words and delete to cut, keyboard editing,
   undo/redo, find and replace (text only).
-- Verbal-tic detection with review modal; English plus Hindi/Hinglish lists.
+- Verbal-tic detection with review modal; English plus Hindi/Hinglish lists
+  (the Hindi/Hinglish lists are not yet validated on real recordings).
 - Background-noise reduction (FFmpeg afftdn) with progress, cancel, and A/B
   compare.
 - Captions: four styles, live preview, burn-in or SRT sidecar.
